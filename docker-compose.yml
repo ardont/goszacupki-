@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: procurement_simulator
+    ports:
+      - "8000:8000"
+    volumes:
+      # Монтируем файл базы данных для сохранения состояния результатов пользователей
+      - ./procurement_simulator.db:/app/procurement_simulator.db
+      # Монтируем папку с документами для динамического поиска
+      - ./data:/app/data
+      # Монтируем файл базы кейсов
+      - ./Untitled document.txt:/app/Untitled document.txt
+    restart: always

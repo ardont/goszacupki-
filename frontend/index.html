@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Симулятор Подтверждения Отраслевых Компетенций — Университет Росэторг (Кандидат)</title>
+    <meta name="description"
+        content="Интерактивная система проверки и оценки практических навыков кандидатов в сфере государственных закупок (44-ФЗ)">
+    <link rel="stylesheet" href="/index.css">
+</head>
+
+<body>
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Navigation Header -->
+    <header id="app-navbar" class="navbar" style="display: none;">
+        <div class="brand-header">
+            <div class="brand-logo-icon">R</div>
+            <div class="brand-logo-text">УНИВЕРСИТЕТ РОСЭТОРГ</div>
+        </div>
+        <div class="user-profile">
+            <span id="nav-trust-level" class="badge"
+                style="background: rgba(255,255,255,0.05); color: #fff; display: none;">Уровень доверия: 0%</span>
+            <span id="nav-user-grade" class="badge badge-bronze">Bronze</span>
+            <span id="nav-user-name" style="font-weight: 500;">Загрузка...</span>
+            <div class="user-avatar" id="nav-user-avatar">?</div>
+            <button class="btn-sm" id="btn-logout"
+                style="background: rgba(255, 23, 68, 0.15); border-color: var(--error); color: var(--error);">Выйти</button>
+        </div>
+    </header>
+
+    <!-- Main Views (SPA Placeholders) -->
+    <main id="main-content">
+        <!-- 1. Login Screen -->
+        <div id="view-login" class="auth-container" style="display: none;">
+            <div class="glass-panel auth-card">
+                <div class="brand-header">
+                    <div class="brand-logo-icon">R</div>
+                    <div class="brand-logo-text">РОСЭТОРГ</div>
+                </div>
+                <h2 style="margin-bottom: 25px; font-weight: 600; font-size: 20px; color: var(--text-muted);">Система
+                    оценки компетенций по 44-ФЗ</h2>
+
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="username">Имя пользователя (username)</label>
+                        <input type="text" id="username" class="input-field"
+                            placeholder="Например: employee или manager" required autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Пароль</label>
+                        <input type="password" id="password" class="input-field" placeholder="Введите пароль" required
+                            autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="btn" style="margin-top: 10px;">Войти в систему</button>
+                </form>
+                <div style="margin-top: 25px; font-size: 13px; color: var(--text-muted);">
+                    Демо-доступы: <strong>employee</strong> (пароль <code>employee123</code>) или
+                    <strong>manager</strong> (пароль <code>manager123</code>)
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Employee Dashboard -->
+        <div id="view-dashboard" class="container" style="display: none;">
+            <h1 class="dashboard-title">Мои учебные кейсы</h1>
+            <div id="cases-list" class="cases-grid">
+                <!-- Dynamic cards -->
+            </div>
+
+            <div class="glass-panel"
+                style="padding: 30px; display: flex; align-items: center; justify-content: space-between; margin-top: 20px;">
+                <div>
+                    <h3 style="font-weight: 600; margin-bottom: 8px;">Общая готовность к самостоятельной работе</h3>
+                    <p style="color: var(--text-muted); font-size: 14px;">Ваш грейд обновляется автоматически по мере
+                        успешного прохождения практики без использования подсказок.</p>
+                </div>
+                <div style="text-align: right;">
+                    <div id="trust-percentage" style="font-size: 36px; font-weight: 700; color: var(--primary);">0%
+                    </div>
+                    <div
+                        style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; letter-spacing: 1px;">
+                        Индекс автономности</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Simulator Workspace -->
+        <div id="view-simulator" class="simulator-layout" style="display: none;">
+            <!-- Left steps menu -->
+            <aside class="steps-sidebar">
+                <button class="btn-sm" id="btn-back-dashboard" style="margin-bottom: 20px; width: 100%;">← К списку
+                    кейсов</button>
+                <h3
+                    style="font-size: 13px; text-transform: uppercase; color: var(--text-muted); letter-spacing: 1px; margin-bottom: 15px; padding-left: 10px;">
+                    Шаги обучения</h3>
+                <div id="simulator-steps">
+                    <!-- Dynamic list items -->
+                </div>
+            </aside>
+
+            <!-- Central interactive screen (Simulated OS Desktop) -->
+            <section class="main-workspace">
+                <div class="sim-desktop">
+                    <div class="sim-desktop-workspace">
+                        <!-- Desktop Shortcuts -->
+                        <div class="sim-desktop-icons">
+                            <div class="sim-desktop-shortcut" id="shortcut-main" title="Открыть Рабочее окно" onclick="focusWindow('window-main')">
+                                <div class="sim-desktop-shortcut-icon" id="shortcut-main-icon">🏛️</div>
+                                <span id="shortcut-main-text" style="color: #fff;">Рабочее окно</span>
+                            </div>
+                            <div class="sim-desktop-shortcut" id="shortcut-consultant" title="База знаний Консультант" onclick="focusWindow('window-consultant')">
+                                <div class="sim-desktop-shortcut-icon">📖</div>
+                                <span style="color: #fff;">Консультант+</span>
+                            </div>
+                            <div class="sim-desktop-shortcut" id="shortcut-bot" title="Бот-наставник" onclick="focusWindow('window-bot')">
+                                <div class="sim-desktop-shortcut-icon">🤖</div>
+                                <span style="color: #fff;">Бот-помощник</span>
+                            </div>
+                        </div>
+
+                        <!-- 1. Workspace Window (Main Task Area) -->
+                        <div class="sim-window window-active" id="window-main" style="z-index: 10;" onclick="bringToFront('window-main')">
+                            <div class="sim-window-header" id="window-main-header">
+                                <div class="sim-window-controls">
+                                    <span class="sim-window-dot close" onclick="closeWindow('window-main', event)"></span>
+                                    <span class="sim-window-dot minimize" onclick="minimizeWindow('window-main', event)"></span>
+                                    <span class="sim-window-dot maximize"></span>
+                                </div>
+                                <div class="sim-window-title" id="window-main-title">🏛️ Единая Информационная Система (ЕИС Закупки)</div>
+                                <div class="sim-window-status">ONLINE</div>
+                            </div>
+                            <div class="sim-window-body">
+                                <div class="workspace-header-details">
+                                    <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 5px;" id="task-detail-title">Загрузка задания...</h2>
+                                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+                                        <span style="color: var(--text-muted); font-size: 13px;" id="task-detail-step">Кейс: ... / Шаг ...</span>
+                                        <a href="#" target="_blank" class="source-badge" id="task-detail-ref">📖 ...</a>
+                                    </div>
+                                    <div class="content-box" style="margin-bottom: 20px; background: rgba(255,255,255,0.01); padding: 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.04);">
+                                        <p id="task-detail-text">Загрузка текста задания...</p>
+                                    </div>
+                                </div>
+                                <div class="widget-area" id="widget-container"></div>
+                            </div>
+                        </div>
+
+                        <!-- 2. Legal Database Window (Consultant+) -->
+                        <div class="sim-window" id="window-consultant" style="display: none; z-index: 5; left: 160px; top: 50px; width: 620px; height: 460px;" onclick="bringToFront('window-consultant')">
+                            <div class="sim-window-header" style="background: #e65100; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                <div class="sim-window-controls">
+                                    <span class="sim-window-dot close" onclick="closeWindow('window-consultant', event)"></span>
+                                    <span class="sim-window-dot minimize" onclick="minimizeWindow('window-consultant', event)"></span>
+                                    <span class="sim-window-dot maximize"></span>
+                                </div>
+                                <div class="sim-window-title" style="color: #fff;">📖 КонсультантПлюс — Справочная правовая система</div>
+                                <div class="sim-window-status" style="background: rgba(255,255,255,0.1); color: #fff;">БАЗА РФ</div>
+                            </div>
+                            <div class="sim-window-body" style="display: flex; padding: 0; overflow: hidden; background: #0c081d;">
+                                <!-- Left sidebar: Document Index -->
+                                <div style="width: 180px; background: rgba(255,255,255,0.02); border-right: 1px solid rgba(255,255,255,0.05); padding: 12px; font-size: 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto;">
+                                    <div style="font-weight: 700; color: #ff9800; text-transform: uppercase; font-size: 10px; letter-spacing: 0.5px;">Кодексы и Законы</div>
+                                    <div class="consultant-menu-item active" id="consultant-menu-44" onclick="loadLawArticle('44-FZ')">Федеральный закон № 44-ФЗ</div>
+                                    <div class="consultant-menu-item" id="consultant-menu-gk" onclick="loadLawArticle('GK-RF')">Гражданский кодекс РФ (Гл. 28)</div>
+                                    <div class="consultant-menu-item" id="consultant-menu-koap" onclick="loadLawArticle('KOAP-RF')">КоАП РФ (ст. 7.30.1-7.30.6)</div>
+                                    <div class="consultant-menu-item" id="consultant-menu-uk" onclick="loadLawArticle('UK-RF')">Уголовный кодекс РФ</div>
+                                    <div class="consultant-menu-item" id="consultant-menu-manual" onclick="loadLawArticle('MANUAL')">Руководство Заказчика 2.0</div>
+                                </div>
+                                <!-- Right reading pane -->
+                                <div style="flex-grow: 1; display: flex; flex-direction: column; overflow: hidden;">
+                                    <!-- Law Search Bar -->
+                                    <div style="padding: 10px 15px; border-bottom: 1px solid rgba(255,255,255,0.05); background: rgba(0,0,0,0.2); display: flex; gap: 8px;">
+                                        <input type="text" id="consultant-search-input" placeholder="Поиск по статьям..." style="flex-grow: 1; padding: 5px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: #fff; font-size: 12px;" onkeydown="if(event.key==='Enter') searchLawText()">
+                                        <button class="btn-sm" onclick="searchLawText()" style="padding: 5px 12px; font-size: 11px;">Найти</button>
+                                    </div>
+                                    <!-- Article content -->
+                                    <div id="consultant-content-pane" style="flex-grow: 1; padding: 20px; overflow-y: auto; font-size: 13.5px; line-height: 1.6; color: #e0e0e0; font-family: sans-serif;">
+                                        Выберите закон в левом меню для ознакомления с текстом.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. AI Mentor Bot Window (Бот-помощник) -->
+                        <div class="sim-window" id="window-bot" style="display: none; z-index: 5; left: 240px; top: 80px; width: 480px; height: 430px;" onclick="bringToFront('window-bot')">
+                            <div class="sim-window-header" style="background: #37474f; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                <div class="sim-window-controls">
+                                    <span class="sim-window-dot close" onclick="closeWindow('window-bot', event)"></span>
+                                    <span class="sim-window-dot minimize" onclick="minimizeWindow('window-bot', event)"></span>
+                                    <span class="sim-window-dot maximize"></span>
+                                </div>
+                                <div class="sim-window-title" style="color: #fff;">🤖 Бот-помощник (Интеллектуальный наставник)</div>
+                                <div class="sim-window-status" style="background: var(--success); color: #000;">AI READY</div>
+                            </div>
+                            <div class="sim-window-body" style="display: flex; flex-direction: column; padding: 0; background: #0c091f; overflow: hidden;">
+                                <!-- Chat Area -->
+                                <div id="bot-chat-history" style="flex-grow: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;">
+                                    <div class="dialogue-bubble system" style="font-size: 13px; line-height: 1.5;">
+                                        <strong>Приветствую! Я ваш Бот-помощник.</strong><br>
+                                        Я подключен к локальной базе нормативных документов по 44-ФЗ, КоАП, ГК и УК РФ. Задайте мне любой вопрос о закупках, и я предоставлю вам точную цитату и источник из законов и методических материалов Росэторг!
+                                    </div>
+                                </div>
+                                <!-- Input Form -->
+                                <div style="padding: 10px 15px; background: rgba(255,255,255,0.02); border-top: 1px solid rgba(255,255,255,0.05); display: flex; gap: 8px;">
+                                    <input type="text" id="bot-chat-input" placeholder="Введите ваш вопрос (например: ОКПД2 тетради или КоАП 7.30)..." style="flex-grow: 1; padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: #fff; font-size: 13px;" onkeydown="if(event.key==='Enter') sendBotQuery()">
+                                    <button class="btn" id="btn-send-bot" onclick="sendBotQuery()" style="padding: 0 15px; font-size: 12px; height: 35px; width: 80px;">Спросить</button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Bottom Taskbar -->
+                    <div class="sim-taskbar">
+                        <div class="sim-taskbar-left">
+                            <div class="sim-taskbar-start" onclick="navigateTo('#/dashboard')">R</div>
+                            <div class="sim-taskbar-apps">
+                                <div class="sim-taskbar-app-icon active" id="taskbar-app-main" onclick="toggleWindow('window-main')" title="Рабочее окно">🏛️</div>
+                                <div class="sim-taskbar-app-icon" id="taskbar-app-consultant" onclick="toggleWindow('window-consultant')" title="Консультант+">📖</div>
+                                <div class="sim-taskbar-app-icon" id="taskbar-app-bot" onclick="toggleWindow('window-bot')" title="Бот-помощник">🤖</div>
+                            </div>
+                        </div>
+                        <div class="sim-taskbar-right">
+                            <span id="taskbar-clock">12:00</span>
+                            <span>RU</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 15px; margin-top: 20px; padding: 0 10px;">
+                    <button class="btn" id="btn-submit-task" style="max-width: 250px;">Отправить ответ</button>
+                    <button class="btn-sm" id="btn-next-step" style="display: none; max-width: 200px;">Следующий шаг →</button>
+                </div>
+                <div id="feedback-panel" style="margin-top: 15px; display: none; padding: 15px; border-radius: 8px; margin-left: 10px; margin-right: 10px;"></div>
+            </section>
+
+            <!-- Right tips panel -->
+            <aside class="hints-sidebar">
+                <h3
+                    style="font-size: 14px; text-transform: uppercase; color: #fff; letter-spacing: 1px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 10px;">
+                    Методический блок</h3>
+                <div class="glass-panel hint-card" id="hint-panel-container">
+                    <div class="hint-header">
+                        <span>💡</span>
+                        <span>Подсказка</span>
+                    </div>
+                    <div class="hint-body" id="hint-panel-text">
+                        Нажмите кнопку ниже, чтобы открыть подсказку по текущему заданию. Использование подсказок
+                        снижает ваш индекс автономности.
+                    </div>
+                    <button class="btn-sm" id="btn-reveal-hint"
+                        style="margin-top: 15px; width: 100%; border-color: var(--primary); color: var(--primary);">Показать
+                        подсказку</button>
+                </div>
+                <div class="trust-gauge-container">
+                    <h4 style="font-size: 13px; font-weight: 600; margin-bottom: 8px;">Индекс автономности шага</h4>
+                    <div
+                        style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted);">
+                        <span>Использовано подсказок: <strong id="step-hints-count"
+                                style="color: #fff;">0</strong></span>
+                        <span id="step-autonomy-pct" style="color: var(--primary); font-weight: 600;">100%</span>
+                    </div>
+                    <div class="progress-bar-outer">
+                        <div class="progress-bar-inner" id="step-autonomy-bar" style="width: 100%;"></div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- 4. Manager Dashboard -->
+        <div id="view-manager" class="container" style="display: none;">
+            <div class="card-title-header">
+                <h1 class="dashboard-title" style="margin-bottom: 0;">Панель руководителя (BI-аналитика)</h1>
+            </div>
+
+            <!-- Employee Stats table -->
+            <div class="glass-panel employee-table-card" style="margin-bottom: 40px;">
+                <h2 style="font-size: 18px; font-weight: 600; margin-bottom: 15px;">Мониторинг готовности команды
+                    (44-ФЗ)</h2>
+                <div style="overflow-x: auto;">
+                    <table class="emp-table">
+                        <thead>
+                            <tr>
+                                <th>ФИО Кандидата</th>
+                                <th>Грейд</th>
+                                <th>Департамент</th>
+                                <th>Прогресс обучения</th>
+                                <th>Индекс автономности</th>
+                                <th>Проблемные статьи закона</th>
+                                <th>Время</th>
+                            </tr>
+                        </thead>
+                        <tbody id="manager-employee-list">
+                            <!-- Dynamic rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Case assignment panel -->
+            <div class="glass-panel" style="padding: 30px;">
+                <h2 style="font-size: 18px; font-weight: 600; margin-bottom: 20px;">Назначить обязательный кейс</h2>
+                <form id="assign-case-form" class="assign-form">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="assign-employee">Кандидат</label>
+                        <select id="assign-employee" class="input-field" required>
+                            <option value="">Выберите кандидата...</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="assign-case">Учебный кейс</label>
+                        <select id="assign-case" class="input-field" required>
+                            <option value="">Выберите кейс...</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn" style="width: 200px; height: 45px;">Назначить</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- SPA JS logic script -->
+    <script src="/app.js"></script>
+</body>
+
+</html>

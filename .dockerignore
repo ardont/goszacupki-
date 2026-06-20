@@ -1,0 +1,15 @@
+.venv/
+.git/
+__pycache__/
+*.pyc
+.idea/
+.vscode/
+docker_install.bat
+docker_run.bat
+install.bat
+run.bat
+README.md
+Dockerfile
+docker-compose.yml
+.dockerignore
+.gitignore
